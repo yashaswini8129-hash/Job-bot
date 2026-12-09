@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Track job applications, outreach, and progress by hiring channel."><title>Job Application Dashboard</title><link rel="stylesheet" href="./styles.css"><script src="./app.js" defer></script></head>
+<body><a href="#results" class="skip">Skip to results</a><main class="frame">
+<header class="top">
+  <div><p class="eyebrow">JOB SEARCH · COMMAND CENTER</p><h1>Job Application Dashboard</h1><p class="muted" id="coverage">Track applications and bot activity in one place.</p></div>
+  <div class="top-tools"><span class="sync" id="sync"><i></i><span id="feed-status">Loading data…</span></span><button id="refresh" class="button" type="button" title="Refresh the hosted snapshot">↻ <span>Refresh</span></button></div>
+</header>
+<label class="search" for="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="search" type="search" autocomplete="off" placeholder="Search company, role, job ID, source, bot, status, URL…" aria-label="Search all applications"><kbd>/</kbd></label>
+<section id="stats" class="stats" aria-label="Application metrics"></section>
+<section class="panel goal" aria-labelledby="goal-title"><div><p class="eyebrow">CURRENT ROUND</p><h2 id="goal-title">Application goal</h2></div><div class="goal-progress"><div><strong id="goal-count">0 / 100 confirmed</strong><span id="goal-percent" class="muted"></span></div><progress id="goal-bar" value="0" max="100" aria-label="Progress toward confirmed application goal"></progress><span class="small muted" id="goal-notes"></span></div></section>
+<div class="grid">
+<aside class="rail">
+<section class="panel calendar" aria-labelledby="cal-heading"><div class="panel-head"><h2 id="cal-heading">Calendar</h2><span class="small muted">Select a day</span></div>
+<div class="quick" id="quick" aria-label="Quick date filters"><button type="button" data-period="today">Today</button><button type="button" data-period="yesterday">Yesterday</button><button type="button" data-period="week">Last 7 days</button><button type="button" data-period="all" class="active" aria-pressed="true">All</button></div>
+<div class="calendar-head"><button id="previous" type="button" aria-label="Previous month">‹</button><strong id="month"></strong><button id="next" type="button" aria-label="Next month">›</button></div>
+<div class="calendar-grid" id="days"></div>
+<div class="date-fields"><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label></div></section>
+<section class="panel" aria-labelledby="period-heading"><h2 id="period-heading">Selected period</h2><p id="period-name" class="period-name"></p><dl class="kv" id="period-metrics"></dl></section>
+<section class="panel" aria-labelledby="chart-heading"><div class="panel-head"><h2 id="chart-heading">Submissions per day</h2></div><div id="chart" class="chart"></div><p class="small muted chart-note" id="chart-note"></p></section>
+</aside>
+<div class="work">
+<section class="panel filters" aria-labelledby="filter-heading"><div class="panel-head"><h2 id="filter-heading">Filters</h2><button class="button" id="reset" type="button">Reset all</button></div><div id="facets"></div></section>
+<section class="panel results" id="results" aria-labelledby="results-heading"><div class="panel-head results-head"><h2 id="results-heading">Results</h2><div class="controls"><span class="small muted" id="row-count" aria-live="polite">0 rows</span><button class="button" id="export-csv" type="button">Export CSV</button></div></div>
+<div class="table-scroll" tabindex="0" aria-label="Application results table"><table><thead id="columns"></thead><tbody id="rows"></tbody></table></div>
+<div class="pager" id="pager"></div></section>
+<section class="panel" aria-labelledby="bots-heading"><div class="panel-head"><h2 id="bots-heading">Bot activity</h2><span id="bot-caption" class="small muted">Latest reported status</span></div><div class="bots" id="bots"></div></section>
+<section class="panel data" aria-labelledby="data-heading"><div><h2 id="data-heading">Dashboard data</h2><p class="small muted">Import a JSON snapshot or CSV to use on this browser only. Imports aren’t uploaded.</p></div><div class="controls"><button class="button" id="import" type="button">Import file</button><input id="import-file" type="file" accept=".json,.csv,application/json,text/csv" hidden><button class="button" id="export-json" type="button">Export JSON</button><button class="button" id="clear-local" type="button" hidden>Use hosted data</button></div></section>
+</div></div>
+<footer class="small muted">Only confirmed employer applications count toward the goal. Outreach and connection requests are tracked separately.</footer>
+</main><div class="toast" id="toast" role="status" hidden></div><noscript>Enable JavaScript to use filters, calendar controls, and dashboard data.</noscript></body></html>

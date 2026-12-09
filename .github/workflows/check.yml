@@ -1,0 +1,19 @@
+name: Validate dashboard
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app.js
+      - run: node scripts/build.mjs
+      - name: Check that no private data is published
+        run: node -e "const x = require('./dist/data.json'); if (x.records.length) process.exit(1)"

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+private-data.json
+data.json
+*.tar.gz
+*.zip
+.DS_Store
