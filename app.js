@@ -13,6 +13,7 @@
   const stats = [["Submitted", "var(--blue)"], ["Rejected", "var(--red)"], ["Interviews", "var(--green)"], ["Assessments", "var(--amber)"], ["Offers", "var(--purple)"]];
   const defaultSnapshot = () => ({ updatedAt: "", goal: 100, scope: "Current round", records: [], bots: [] });
   const isStandalone = location.protocol === "file:";
+  const encrypted = document.documentElement.dataset.encrypted === "true";
   let hosted = defaultSnapshot(), local = null, fetching = false, feedFailed = false, focusPage = false, toastTimer;
   const today = () => {
     const p = Object.fromEntries(dateParts.formatToParts(new Date()).map(({type,value}) => [type,value]));
@@ -230,7 +231,7 @@
     download("job-dashboard-"+today()+".csv",[cols.join(","),...rows].join("\r\n"),"text/csv;charset=utf-8");
   }
   async function fetchSnapshot(show) {
-    if(fetching || local || isStandalone)return;
+    if(fetching || local || isStandalone || encrypted)return;
     fetching=true;$("refresh").disabled=true;
     try {
       const response=await fetch("./data.json",{cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(10000)});
@@ -251,7 +252,7 @@
   const moveMonth=n=>{const d=dateAt(state.month);d.setUTCMonth(d.getUTCMonth()+n);state.month=d.toISOString().slice(0,10);renderCalendar();};
   $("previous").onclick=()=>moveMonth(-1);$("next").onclick=()=>moveMonth(1);
   for(const id of ["from","to"])$(id).onchange=()=>{const a=$("from").value,b=$("to").value;if(a&&b&&a>b){notify("Start date must be on or before end date.");renderCalendar();return;}setDates(a,b,"range");};
-  $("refresh").onclick=()=>fetchSnapshot(true);
+  $("refresh").onclick=()=>encrypted?window.dispatchEvent(new Event("dashboard:request-encrypted-refresh")):fetchSnapshot(true);
   $("export-csv").onclick=exportCsv;
   $("export-json").onclick=()=>download("job-dashboard-"+today()+".json",JSON.stringify(data(),null,2)+"\n","application/json");
   $("import").onclick=()=>$("import-file").click();
@@ -270,6 +271,7 @@
   $("clear-local").onclick=()=>{try{localStorage.removeItem(storeKey);}catch{}local=null;$("reset").click();fetchSnapshot(true);};
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest("input,textarea,[contenteditable]")){e.preventDefault();$("search").focus();}});
   try{const embedded=$("initial-data");if(embedded)hosted=normalize(JSON.parse(embedded.textContent));}catch{}
-  try{const saved=localStorage.getItem(storeKey);if(saved)local=normalize(JSON.parse(saved));}catch{}
+  window.addEventListener("dashboard:authenticated-data",e=>{ hosted=normalize(e.detail); local=null; render(); $("feed-status").textContent="Private live snapshot · "+stamp.format(new Date(hosted.updatedAt)); });
+  if(!encrypted){try{const saved=localStorage.getItem(storeKey);if(saved)local=normalize(JSON.parse(saved));}catch{}}
   render();fetchSnapshot(false);setInterval(()=>{if(document.visibilityState==="visible")fetchSnapshot(false);},60000);
 })();

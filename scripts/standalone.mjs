@@ -7,7 +7,7 @@ const [html, css, js, snapshot] = await Promise.all(
 );
 const data = JSON.stringify(JSON.parse(snapshot)).replaceAll("<","\\u003c");
 let out = html.replace('<link rel="stylesheet" href="./styles.css">', () => "<style>\n" + css + "\n</style>");
-out = out.replace('<script src="./app.js" defer></script>', "");
+out = out.replace(/<script src="\.\/(?:app|unlock)\.js(?:\?[^"]*)?" defer><\/script>/g,"");
 out = out.replace("</body>", () => '<script type="application/json" id="initial-data">' + data + '</script><script>\n' + js.replaceAll("</script","<\\/script") + "\n</script></body>");
 if (out.includes('src="./app.js"') || out.includes('href="./styles.css"') || !out.includes('id="initial-data"')) throw new Error("Asset integration failed");
 const file = process.argv[2] || resolve(here,"../Job-Application-Dashboard.html");

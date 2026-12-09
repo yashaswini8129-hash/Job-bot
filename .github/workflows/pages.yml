@@ -1,6 +1,9 @@
-name: Publish empty dashboard to GitHub Pages
+name: Publish protected dashboard to GitHub Pages
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['live-data.enc.json', 'feed-key.json', 'index.html', 'styles.css', 'app.js', 'unlock.js', 'scripts/build.mjs', '.github/workflows/pages.yml']
 permissions:
   contents: read
   pages: write
@@ -19,8 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check app.js && node scripts/build.mjs
-      - name: Refuse to upload any nonempty snapshot
+      - run: node --check app.js && node --check unlock.js && node scripts/build.mjs --encrypted-live
+      - name: Refuse to upload plaintext job records
         run: node -e "const d = require('./dist/data.json'); if (d.records.length || d.bots.length) throw Error('Private data is not allowed on GitHub Pages');"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
