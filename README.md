@@ -16,8 +16,10 @@ This source is ready for a GitHub repository. The included workflow tests the so
 ## Private snapshot
 A private host may serve a validated snapshot as `data.json` beside the app. Only use `node scripts/build.mjs --owner-only` for a host whose owner-only access has been confirmed. The dashboard's refresh reloads a published snapshot; it does not connect directly to Gmail or operate application bots.
 
-`data.example.json` defines the envelope. A record contains `date` (YYYY-MM-DD), `company`, `role`, `jobId`, `source`, `bot`, `status`, `url`, `kind` (application/outreach/connection), and `countsTowardGoal`. Optional `notes` can explain a hold. Only confirmed submissions in the active round count toward the goal; outreach, connections, history, and unconfirmed attempts are separate.
+`data.example.json` defines the envelope. A record contains `date` (YYYY-MM-DD), `company`, `role`, `jobId`, `source`, `bot`, `status`, `url`, `kind` (application/outreach/connection/update), and `countsTowardGoal`. Optional `notes` can explain a hold. Only confirmed submissions in the active round count toward the goal; outreach, connections, history, and unconfirmed attempts are separate.
 
 For a locally opened standalone HTML, an owner can optionally generate a one-file build using `node scripts/standalone.mjs` with a private snapshot present. Keep generated copies private.
 
 If you choose to make the empty dashboard shell public, set Pages to GitHub Actions in the repository settings and manually run **Publish empty dashboard to GitHub Pages**. It does not upload your job history or bot activity. Import your private snapshot in your own browser after opening the page.
+
+Use an `update` record dated when an employer or recruiter sent the decision. Retain the original `application` record and date. An update does not count as another submission. The calendar uses Eastern Time.

@@ -10,7 +10,7 @@
 <section class="panel goal" aria-labelledby="goal-title"><div><p class="eyebrow">CURRENT ROUND</p><h2 id="goal-title">Application goal</h2></div><div class="goal-progress"><div><strong id="goal-count">0 / 100 confirmed</strong><span id="goal-percent" class="muted"></span></div><progress id="goal-bar" value="0" max="100" aria-label="Progress toward confirmed application goal"></progress><span class="small muted" id="goal-notes"></span></div></section>
 <div class="grid">
 <aside class="rail">
-<section class="panel calendar" aria-labelledby="cal-heading"><div class="panel-head"><h2 id="cal-heading">Calendar</h2><span class="small muted">Select a day</span></div>
+<section class="panel calendar" aria-labelledby="cal-heading"><div class="panel-head"><h2 id="cal-heading">Calendar</h2><span class="small muted">Select a day · ET</span></div>
 <div class="quick" id="quick" aria-label="Quick date filters"><button type="button" data-period="today">Today</button><button type="button" data-period="yesterday">Yesterday</button><button type="button" data-period="week">Last 7 days</button><button type="button" data-period="all" class="active" aria-pressed="true">All</button></div>
 <div class="calendar-head"><button id="previous" type="button" aria-label="Previous month">‹</button><strong id="month"></strong><button id="next" type="button" aria-label="Next month">›</button></div>
 <div class="calendar-grid" id="days"></div>
@@ -26,5 +26,5 @@
 <section class="panel" aria-labelledby="bots-heading"><div class="panel-head"><h2 id="bots-heading">Bot activity</h2><span id="bot-caption" class="small muted">Latest reported status</span></div><div class="bots" id="bots"></div></section>
 <section class="panel data" aria-labelledby="data-heading"><div><h2 id="data-heading">Dashboard data</h2><p class="small muted">Import a JSON snapshot or CSV to use on this browser only. Imports aren’t uploaded.</p></div><div class="controls"><button class="button" id="import" type="button">Import file</button><input id="import-file" type="file" accept=".json,.csv,application/json,text/csv" hidden><button class="button" id="export-json" type="button">Export JSON</button><button class="button" id="clear-local" type="button" hidden>Use hosted data</button></div></section>
 </div></div>
-<footer class="small muted">Only confirmed employer applications count toward the goal. Outreach and connection requests are tracked separately.</footer>
+<footer class="small muted">Only confirmed employer applications count toward the goal. Reviews, interviews, and other updates are shown on the day they happened.</footer>
 </main><div class="toast" id="toast" role="status" hidden></div><noscript>Enable JavaScript to use filters, calendar controls, and dashboard data.</noscript></body></html>

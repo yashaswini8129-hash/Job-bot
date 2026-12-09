@@ -39,10 +39,10 @@
       const company=clean(x.company),role=clean(x.role),date=clean(x.date).slice(0,10);
       if (!company || !role || !isDate(date)) continue;
       const source=clean(x.source,"Other"),jobId=clean(x.jobId);
-      const kind=["outreach","connection"].includes(x.kind) ? x.kind : "application";
+      const kind=["outreach","connection","update"].includes(x.kind) ? x.kind : "application";
       const status=clean(x.status,kind==="application" ? "Unknown" : "Unverified");
       const item={date,company,role,jobId,source,bot:clean(x.bot,"Not recorded"),status,kind,url:safeHref(clean(x.url)),countsTowardGoal:x.countsTowardGoal===true||/^(true|1|yes)$/i.test(clean(x.countsTowardGoal)),notes:clean(x.notes)};
-      const k=words([kind,company,jobId || role+"|"+date].join("|"));
+      const k=words([kind,company,jobId || role,kind==="update"?date+"|"+status:jobId?"":date].join("|"));
       if (!dedup.has(k)) { dedup.set(k,records.length);records.push(item); }
       else {
         const i=dedup.get(k), prior=records[i], current=date >= prior.date ? item : prior;
@@ -74,7 +74,7 @@
   }
   const submitted = r => r.kind === "application" && /^(submitted|confirmed(?: submitted)?|rejected|interviews?|assessments?|offers?|withdrawn)$/.test(words(r.status));
   function totals(rows) {
-    const a=rows.filter(r=>r.kind==="application");
+    const a=rows.filter(r=>r.kind==="application"||r.kind==="update");
     return [a.filter(submitted).length,a.filter(r=>words(r.status)==="rejected").length,a.filter(r=>/^interviews?$/.test(words(r.status))).length,a.filter(r=>/^assessments?$/.test(words(r.status))).length,a.filter(r=>/^offers?$/.test(words(r.status))).length];
   }
   const range = r => (!state.from||r.date>=state.from)&&(!state.to||r.date<=state.to);
@@ -97,7 +97,7 @@
     $("sync").classList.toggle("warning",!!local||feedFailed||isStandalone);
     $("clear-local").hidden=!local;$("clear-local").textContent=isStandalone?"Use bundled data":"Use hosted data";$("refresh").disabled=fetching||!!local||isStandalone;$("refresh").hidden=isStandalone;
     const dates=d.records.map(r=>r.date).sort();
-    $("coverage").textContent=dates.length ? "Tracking since "+stampDate(dates[0])+" · "+d.records.length+" records" : "Track applications and bot activity in one place.";
+    $("coverage").textContent=dates.length ? "Tracking since "+stampDate(dates[0])+" · "+d.records.length+" records · dates in ET" : "Track applications and bot activity in one place.";
     $("bot-caption").textContent=time?"Snapshot as of "+time:"Latest reported activity";
   }
   const stampDate = s => dateAt(s).toLocaleDateString("en-US", { month:"short",day:"numeric",year:"numeric",timeZone:"UTC" });
@@ -121,15 +121,15 @@
   function renderCalendar() {
     const d=dateAt(state.month), year=d.getUTCFullYear(), m=d.getUTCMonth();
     $("month").textContent=month.format(d);
-    const counts={};for(const r of data().records.filter(submitted))counts[r.date]=(counts[r.date]||0)+1;
+    const counts={};for(const r of data().records){if(!submitted(r)&&r.kind!=="update")continue;const c=counts[r.date]??={applications:0,updates:0};if(r.kind==="update")c.updates++;else c.applications++;}
     const cells=["S","M","T","W","T","F","S"].map(x=>node("span","weekday",x));
     for(let i=0;i<d.getUTCDay();i++)cells.push(node("span"));
     const length=new Date(Date.UTC(year,m+1,0)).getUTCDate(), now=today();
     for(let i=1;i<=length;i++){
       const date=new Date(Date.UTC(year,m,i)).toISOString().slice(0,10), v=counts[date], active=state.from===date&&state.to===date;
       const el=node("button","day"+(v?" has":"")+(date===now?" today":"")+(active?" chosen":""),i);
-      el.type="button";el.setAttribute("aria-label",stampDate(date)+(v?", "+v+" submissions":""));el.setAttribute("aria-pressed",active);
-      if(v)el.append(node("span","badge",v));el.onclick=()=>{setDates(active?"":date,active?"":date,active?"all":"day");focusAfter("days",()=>$("days").querySelector('[aria-pressed="true"]')||$("days").querySelector("button"));};cells.push(el);
+      el.type="button";const dayLabel=stampDate(date)+(v?", "+v.applications+" submissions, "+v.updates+" status updates":"");el.setAttribute("aria-label",dayLabel);el.title=dayLabel;el.setAttribute("aria-pressed",active);
+      if(v)el.append(node("span","badge",v.applications+v.updates));el.onclick=()=>{setDates(active?"":date,active?"":date,active?"all":"day");focusAfter("days",()=>$("days").querySelector('[aria-pressed="true"]')||$("days").querySelector("button"));};cells.push(el);
     }
     put($("days"),cells);
     for(const b of $("quick").querySelectorAll("button")){const active=b.dataset.period===state.period;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active);}
