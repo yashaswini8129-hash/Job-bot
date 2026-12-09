@@ -30,6 +30,8 @@ jobs:
         with:
           path: dist
           name: github-pages-${{ github.run_attempt }}
+      - name: Wait for the Pages artifact to be discoverable
+        run: sleep 60
       - uses: actions/deploy-pages@v4
         id: deploy
         with:
