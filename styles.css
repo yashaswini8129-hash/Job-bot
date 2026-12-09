@@ -11,3 +11,6 @@ html[data-encrypted="true"] #dashboard-frame:not(.unlocked){display:none}
 .secure-card label{display:grid;gap:.35rem}
 .secure-card input[type=password]{background:#121926;color:#e5edff;border:1px solid #36465e;border-radius:.65rem;padding:.65rem;font:inherit}
 .secure-card .secure-remember{display:flex;align-items:center}
+
+#dashboard-pin-dialog{padding:0;border:1px solid #36465e;border-radius:1rem;color:inherit;background:#121926}
+#dashboard-pin-dialog::backdrop{background:#050914cc}
