@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Public status of job applications. No contact details, pay, or visa information.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f6feb'/%3E%3C/svg%3E">
+<title>Job search status</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<a class="skip" href="#applications">Skip to applications</a>
+<header class="top">
+  <div>
+    <p class="eyebrow">Job search</p>
+    <h1>Application status</h1>
+    <p class="muted" id="updated">Last updated —</p>
+  </div>
+</header>
+<p id="banner" class="banner" hidden></p>
+<p id="error" class="error" hidden></p>
+<section class="metrics" id="metrics" aria-label="Headline counts"></section>
+<div class="split">
+  <section class="card">
+    <h2>Status</h2>
+    <div id="by-status"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Applications per day</h2><span class="muted">Last 30 days</span></div>
+    <div id="chart" class="chart" role="img" aria-label="Sent applications per day for the last 30 days"></div>
+  </section>
+</div>
+<div class="split">
+  <section class="card">
+    <h2>Source</h2>
+    <div id="by-source" class="chips"></div>
+  </section>
+  <section class="card">
+    <h2>Track</h2>
+    <div id="by-track" class="chips"></div>
+  </section>
+</div>
+<section class="card" id="applications">
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="Search company, role, or note" aria-label="Search applications">
+    <select id="f-status" aria-label="Filter by status"></select>
+    <select id="f-source" aria-label="Filter by source"></select>
+    <select id="f-track" aria-label="Filter by track"></select>
+    <span class="muted" id="row-count" aria-live="polite"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><button type="button" data-sort="company">Company</button></th>
+          <th><button type="button" data-sort="role">Role</button></th>
+          <th><button type="button" data-sort="track">Track</button></th>
+          <th><button type="button" data-sort="source">Source</button></th>
+          <th><button type="button" data-sort="status">Status</button></th>
+          <th><button type="button" data-sort="applied_at">Applied</button></th>
+          <th><button type="button" data-sort="last_update">Updated</button></th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p id="empty" class="empty" hidden></p>
+</section>
+<footer>
+  <p>Public snapshot only. Phone numbers, email addresses, street addresses, salary, visa or immigration details, and recruiter contacts are not included.</p>
+  <p><a href="./private/">Private tracker</a> · Add <code>?demo=1</code> to preview example data.</p>
+</footer>
+<script src="dashboard.js" defer></script>
+</body>
+</html>
