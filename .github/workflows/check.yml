@@ -14,6 +14,35 @@ jobs:
         with:
           node-version: '22'
       - run: node --check app.js
+      - run: node --check public/dashboard.js
+      - run: python3 -m py_compile scripts/export_ledger.py
       - run: node scripts/build.mjs
       - name: Check that no private data is published
         run: node -e "const x = require('./dist/data.json'); if (x.records.length) process.exit(1)"
+      - name: Export script drops private columns
+        run: |
+          cat > /tmp/ledger.csv << 'EOF'
+          job_id,company,role,track,ats,link,status,submitted_at,last_update,notes,email,phone,salary,recruiter
+          EX-1,Example Labs,Analyst,Analytics,Greenhouse,https://example.com/jobs/1,Submitted,2026-12-01,12/02/2026,"Spoke with recruiter Ada Lovelace. Email secret.person@example.com phone 555-010-0199. Pay $145,000. Needs H-1B sponsorship. 123 Main Street.",secret.person@example.com,555-010-0199,145000,Ada Lovelace
+          EOF
+          python3 scripts/export_ledger.py /tmp/ledger.csv
+          python3 - << 'PY'
+          import json
+          rows = json.load(open("data/applications.json"))
+          assert len(rows) == 1, rows
+          row = rows[0]
+          blob = json.dumps(row).lower()
+          assert row["company"] == "Example Labs"
+          assert row["source"] == "greenhouse"
+          assert row["status"] == "Submitted"
+          assert row["applied_at"] == "2026-12-01"
+          assert row["last_update"] == "2026-12-02"
+          assert row["job_url"] == "https://example.com/jobs/1"
+          assert "email" not in row and "phone" not in row and "salary" not in row
+          for banned in ("secret.person", "555-010-0199", "145,000", "h-1b", "sponsorship", "ada", "main street"):
+              assert banned not in blob, banned
+          summary = json.load(open("data/summary.json"))
+          assert summary["generated_at"]
+          print("export ok")
+          PY
+          git checkout -- data/applications.json data/summary.json
